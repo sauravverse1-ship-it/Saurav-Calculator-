@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Aether</string>
+    <string name="cd_history">Calculation history</string>
+    <string name="cd_settings">Settings and customization</string>
+    <string name="cd_sound_toggle">Toggle sound effects</string>
+    <string name="cd_mode_switch">Switch calculator mode</string>
+    <string name="cd_scientific_drawer">Scientific functions drawer</string>
+    <string name="cd_memory_panel">Memory slots panel</string>
+    <string name="cd_details_popup">Calculation details</string>
+    <string name="cd_copy_result">Copy result</string>
+    <string name="cd_clear_all">Clear expression</string>
+    <string name="cd_backspace">Delete last character</string>
+    <string name="cd_close_overlay">Close overlay</string>
+    <string name="cd_help_guide">Interactive gestures and help</string>
+    <string name="cd_keyboard_shortcuts">Keyboard shortcuts</string>
+    <string name="cd_customization_studio">Open Customization Studio</string>
+    <string name="hint_hold_to_copy">Hold the answer to copy it</string>
+    <string name="toast_copied">Copied to clipboard</string>
+    <string name="toast_pasted">Pasted from clipboard</string>
+    <string name="toast_memory_saved">Saved to memory</string>
+    <string name="toast_memory_cleared">Memory cleared</string>
+    <string name="toast_history_cleared">History cleared</string>
+    <string name="empty_history_title">No calculations yet</string>
+    <string name="empty_history_subtitle">Your solved expressions will appear here with instant tap-to-reuse.</string>
+</resources>

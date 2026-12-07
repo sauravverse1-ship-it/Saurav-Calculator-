@@ -1,0 +1,6 @@
+{
+  "name": "Aether",
+  "description": "Next-generation animated scientific calculator with synthesized tactile sound design, haptic feedback, layered overlays, multi-mode tools, and a live customization studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
