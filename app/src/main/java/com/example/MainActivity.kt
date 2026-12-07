@@ -14,6 +14,8 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -62,6 +64,7 @@ import com.example.ui.components.AetherTopBar
 import com.example.ui.components.AmbientCalculatorBackground
 import com.example.ui.components.AnimatedCalculatorDisplay
 import com.example.ui.components.AnimatedToastOverlay
+import com.example.ui.components.AnimeActionOverlay
 import com.example.ui.components.QuickAccessFloatingToolbar
 import com.example.ui.components.ScientificCalculatorKeypad
 import com.example.ui.components.StandardCalculatorKeypad
@@ -212,10 +215,13 @@ fun AetherCalculatorApp(viewModel: CalculatorViewModel = viewModel()) {
                 },
             contentAlignment = Alignment.TopCenter
         ) {
-            // 60 FPS Ambient Animated Background Canvas
+            // 60 FPS Anime Atmospheric Background Canvas
             AmbientCalculatorBackground(
                 enabled = prefs.backgroundEffectsEnabled,
-                resultPulseNonce = state.resultRevealNonce
+                resultPulseNonce = state.resultRevealNonce,
+                atmosphere = prefs.themeId.atmosphere,
+                comboCount = state.comboCount,
+                animationIntensity = prefs.animationIntensity
             )
 
             // Main Adaptive Content Column
@@ -242,13 +248,16 @@ fun AetherCalculatorApp(viewModel: CalculatorViewModel = viewModel()) {
                     onSettingsClick = { viewModel.openOverlay(OverlayType.FLOATING_SETTINGS) }
                 )
 
-                // Animated Mode Stage
+                // Animated Mode Stage with snappy Sakuga spring & subtle zoom
                 AnimatedContent(
                     targetState = state.mode,
                     transitionSpec = {
-                        (fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) +
-                            slideInHorizontally(spring(dampingRatio = Spring.DampingRatioLowBouncy)) { it / 6 }) togetherWith
-                            (fadeOut(spring(stiffness = Spring.StiffnessMedium)) + slideOutHorizontally { -it / 6 })
+                        (fadeIn(spring(stiffness = Spring.StiffnessMedium)) +
+                            scaleIn(spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMediumLow), initialScale = 0.94f) +
+                            slideInHorizontally(spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMediumLow)) { it / 5 }) togetherWith
+                            (fadeOut(spring(stiffness = Spring.StiffnessMedium)) +
+                                scaleOut(targetScale = 0.96f) +
+                                slideOutHorizontally { -it / 5 })
                     },
                     modifier = Modifier.weight(1f),
                     label = "modeStage"
@@ -503,6 +512,20 @@ fun AetherCalculatorApp(viewModel: CalculatorViewModel = viewModel()) {
                 visible = state.activeOverlay == OverlayType.HELP_TUTORIAL,
                 onDismiss = viewModel::closeOverlay
             )
+
+            // Non-blocking full-screen Sakuga VFX Overlay (Equals Ultimates, Clear wipes, Error glitches, Theme transformation wave)
+            if (prefs.backgroundEffectsEnabled) {
+                AnimeActionOverlay(
+                    resultRevealNonce = state.resultRevealNonce,
+                    clearSweepNonce = state.clearSweepNonce,
+                    errorShakeNonce = state.errorShakeNonce,
+                    themeSwitchNonce = state.themeSwitchNonce,
+                    comboCount = state.comboCount,
+                    animationIntensity = prefs.animationIntensity,
+                    impactFlashEnabled = prefs.impactFlashEnabled,
+                    atmosphere = prefs.themeId.atmosphere
+                )
+            }
 
             // Overlay #12: Animated Floating Confirmation Toast (always topmost z-index)
             AnimatedToastOverlay(

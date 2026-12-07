@@ -50,6 +50,7 @@ class PreferencesRepository(private val context: Context) {
         val DECIMAL_PRECISION = intPreferencesKey("decimal_precision")
         val SCIENTIFIC_NOTATION = booleanPreferencesKey("scientific_notation")
         val BACKGROUND_EFFECTS = booleanPreferencesKey("background_effects")
+        val IMPACT_FLASH = booleanPreferencesKey("impact_flash")
         val POSTER_SHADOW = booleanPreferencesKey("poster_shadow")
         val USE_RADIANS = booleanPreferencesKey("use_radians")
         val SHOW_COPY_HINT = booleanPreferencesKey("show_copy_hint")
@@ -60,7 +61,7 @@ class PreferencesRepository(private val context: Context) {
     val preferencesFlow: Flow<CalculatorPreferences> = context.aetherDataStore.data.map { prefs ->
         CalculatorPreferences(
             themeId = prefs[Keys.THEME_ID]?.let { runCatching { CalcThemeId.valueOf(it) }.getOrNull() }
-                ?: CalcThemeId.OBSIDIAN_PULSE,
+                ?: CalcThemeId.SHADOW_MONARCH,
             accentOverride = prefs[Keys.ACCENT_OVERRIDE]?.let { runCatching { AccentOverride.valueOf(it) }.getOrNull() }
                 ?: AccentOverride.THEME_DEFAULT,
             buttonShape = prefs[Keys.BUTTON_SHAPE]?.let { runCatching { ButtonShapeStyle.valueOf(it) }.getOrNull() }
@@ -68,11 +69,11 @@ class PreferencesRepository(private val context: Context) {
             displayFont = prefs[Keys.DISPLAY_FONT]?.let { runCatching { DisplayFontStyle.valueOf(it) }.getOrNull() }
                 ?: DisplayFontStyle.POSTER_CONDENSED,
             animationIntensity = prefs[Keys.ANIMATION_INTENSITY]?.let { runCatching { AnimationIntensity.valueOf(it) }.getOrNull() }
-                ?: AnimationIntensity.CINEMATIC,
+                ?: AnimationIntensity.ANIME_OVERDRIVE,
             soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
-            soundVolume = prefs[Keys.SOUND_VOLUME] ?: 0.78f,
+            soundVolume = prefs[Keys.SOUND_VOLUME] ?: 0.82f,
             soundProfile = prefs[Keys.SOUND_PROFILE]?.let { runCatching { SoundProfile.valueOf(it) }.getOrNull() }
-                ?: SoundProfile.FUTURISTIC,
+                ?: SoundProfile.ANIME_SFX,
             soundDigits = prefs[Keys.SOUND_DIGITS] ?: true,
             soundOperators = prefs[Keys.SOUND_OPERATORS] ?: true,
             soundUi = prefs[Keys.SOUND_UI] ?: true,
@@ -85,6 +86,7 @@ class PreferencesRepository(private val context: Context) {
             decimalPrecision = prefs[Keys.DECIMAL_PRECISION] ?: -1,
             scientificNotation = prefs[Keys.SCIENTIFIC_NOTATION] ?: false,
             backgroundEffectsEnabled = prefs[Keys.BACKGROUND_EFFECTS] ?: true,
+            impactFlashEnabled = prefs[Keys.IMPACT_FLASH] ?: true,
             posterShadowEnabled = prefs[Keys.POSTER_SHADOW] ?: true,
             useRadians = prefs[Keys.USE_RADIANS] ?: false,
             showCopyHint = prefs[Keys.SHOW_COPY_HINT] ?: true
@@ -110,14 +112,14 @@ class PreferencesRepository(private val context: Context) {
     suspend fun updatePreferences(transform: (CalculatorPreferences) -> CalculatorPreferences) {
         context.aetherDataStore.edit { prefs ->
             val current = CalculatorPreferences(
-                themeId = prefs[Keys.THEME_ID]?.let { runCatching { CalcThemeId.valueOf(it) }.getOrNull() } ?: CalcThemeId.OBSIDIAN_PULSE,
+                themeId = prefs[Keys.THEME_ID]?.let { runCatching { CalcThemeId.valueOf(it) }.getOrNull() } ?: CalcThemeId.SHADOW_MONARCH,
                 accentOverride = prefs[Keys.ACCENT_OVERRIDE]?.let { runCatching { AccentOverride.valueOf(it) }.getOrNull() } ?: AccentOverride.THEME_DEFAULT,
                 buttonShape = prefs[Keys.BUTTON_SHAPE]?.let { runCatching { ButtonShapeStyle.valueOf(it) }.getOrNull() } ?: ButtonShapeStyle.SQUIRCLE,
                 displayFont = prefs[Keys.DISPLAY_FONT]?.let { runCatching { DisplayFontStyle.valueOf(it) }.getOrNull() } ?: DisplayFontStyle.POSTER_CONDENSED,
-                animationIntensity = prefs[Keys.ANIMATION_INTENSITY]?.let { runCatching { AnimationIntensity.valueOf(it) }.getOrNull() } ?: AnimationIntensity.CINEMATIC,
+                animationIntensity = prefs[Keys.ANIMATION_INTENSITY]?.let { runCatching { AnimationIntensity.valueOf(it) }.getOrNull() } ?: AnimationIntensity.ANIME_OVERDRIVE,
                 soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
-                soundVolume = prefs[Keys.SOUND_VOLUME] ?: 0.78f,
-                soundProfile = prefs[Keys.SOUND_PROFILE]?.let { runCatching { SoundProfile.valueOf(it) }.getOrNull() } ?: SoundProfile.FUTURISTIC,
+                soundVolume = prefs[Keys.SOUND_VOLUME] ?: 0.82f,
+                soundProfile = prefs[Keys.SOUND_PROFILE]?.let { runCatching { SoundProfile.valueOf(it) }.getOrNull() } ?: SoundProfile.ANIME_SFX,
                 soundDigits = prefs[Keys.SOUND_DIGITS] ?: true,
                 soundOperators = prefs[Keys.SOUND_OPERATORS] ?: true,
                 soundUi = prefs[Keys.SOUND_UI] ?: true,
@@ -128,6 +130,7 @@ class PreferencesRepository(private val context: Context) {
                 decimalPrecision = prefs[Keys.DECIMAL_PRECISION] ?: -1,
                 scientificNotation = prefs[Keys.SCIENTIFIC_NOTATION] ?: false,
                 backgroundEffectsEnabled = prefs[Keys.BACKGROUND_EFFECTS] ?: true,
+                impactFlashEnabled = prefs[Keys.IMPACT_FLASH] ?: true,
                 posterShadowEnabled = prefs[Keys.POSTER_SHADOW] ?: true,
                 useRadians = prefs[Keys.USE_RADIANS] ?: false,
                 showCopyHint = prefs[Keys.SHOW_COPY_HINT] ?: true
@@ -151,6 +154,7 @@ class PreferencesRepository(private val context: Context) {
             prefs[Keys.DECIMAL_PRECISION] = updated.decimalPrecision
             prefs[Keys.SCIENTIFIC_NOTATION] = updated.scientificNotation
             prefs[Keys.BACKGROUND_EFFECTS] = updated.backgroundEffectsEnabled
+            prefs[Keys.IMPACT_FLASH] = updated.impactFlashEnabled
             prefs[Keys.POSTER_SHADOW] = updated.posterShadowEnabled
             prefs[Keys.USE_RADIANS] = updated.useRadians
             prefs[Keys.SHOW_COPY_HINT] = updated.showCopyHint

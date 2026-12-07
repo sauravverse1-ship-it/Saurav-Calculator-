@@ -56,7 +56,7 @@ class SoundManager(context: Context) {
         private const val SAMPLE_RATE = 44100
         private const val MAX_STREAMS = 8
         private const val MIN_GAP_MS = 22L
-        private const val CACHE_DIR_NAME = "aether_soundpool_v3"
+        private const val CACHE_DIR_NAME = "aether_soundpool_v4"
 
         internal fun buildWavBytes(profile: SoundProfile, effect: SoundEffect): ByteArray =
             encodeWavBytes(synthesize(profile, effect))
@@ -108,6 +108,13 @@ class SoundManager(context: Context) {
         private fun synthesize(profile: SoundProfile, effect: SoundEffect): ShortArray {
             return when (effect) {
                 SoundEffect.DIGIT_TAP -> when (profile) {
+                    SoundProfile.ANIME_SFX -> synthChime(
+                        durationMs = 74,
+                        freqs = doubleArrayOf(920.0, 1840.0, 2760.0),
+                        amps = doubleArrayOf(0.56, 0.30, 0.14),
+                        decay = 36.0,
+                        clickNoise = 0.22
+                    )
                     SoundProfile.FUTURISTIC -> synthChime(
                         durationMs = 80,
                         freqs = doubleArrayOf(680.0, 1360.0, 2040.0),
@@ -138,6 +145,14 @@ class SoundManager(context: Context) {
                 }
 
                 SoundEffect.OPERATOR -> when (profile) {
+                    SoundProfile.ANIME_SFX -> synthSweep(
+                        durationMs = 96,
+                        startFreq = 1480.0,
+                        endFreq = 620.0,
+                        decay = 28.0,
+                        gain = 0.82,
+                        noiseAmt = 0.28
+                    )
                     SoundProfile.FUTURISTIC -> synthChime(
                         durationMs = 105,
                         freqs = doubleArrayOf(523.25, 783.99, 1567.98),
@@ -168,6 +183,7 @@ class SoundManager(context: Context) {
                 }
 
                 SoundEffect.EQUALS -> when (profile) {
+                    SoundProfile.ANIME_SFX -> synthAnimeUltimateImpact()
                     SoundProfile.FUTURISTIC -> synthChordArpeggio(
                         durationMs = 260,
                         notes = doubleArrayOf(523.25, 659.25, 783.99, 1046.50),
@@ -201,6 +217,7 @@ class SoundManager(context: Context) {
                 )
 
                 SoundEffect.CLEAR_DELETE -> when (profile) {
+                    SoundProfile.ANIME_SFX -> synthSweep(115, 2200.0, 320.0, 26.0, 0.84, noiseAmt = 0.36)
                     SoundProfile.MECHANICAL -> synthSweep(72, 1650.0, 300.0, 36.0, 0.78, noiseAmt = 0.30)
                     SoundProfile.MINIMAL -> synthSweep(44, 960.0, 420.0, 56.0, 0.72, noiseAmt = 0.10)
                     else -> synthSweep(100, 680.0, 240.0, 24.0, 0.76, noiseAmt = 0.08)
@@ -214,6 +231,7 @@ class SoundManager(context: Context) {
                 )
 
                 SoundEffect.TOGGLE_SWITCH -> when (profile) {
+                    SoundProfile.ANIME_SFX -> synthSweep(62, 740.0, 1480.0, 40.0, 0.78, noiseAmt = 0.14)
                     SoundProfile.MECHANICAL -> synthMechanicalClick(48, 2900.0, 260.0, 0.78)
                     SoundProfile.MINIMAL -> synthChime(32, doubleArrayOf(1320.0), doubleArrayOf(0.68), 75.0, 0.12)
                     else -> synthSweep(56, 540.0, 1020.0, 44.0, 0.72, noiseAmt = 0.10)
@@ -224,6 +242,13 @@ class SoundManager(context: Context) {
                 SoundEffect.MODAL_CLOSE -> synthSweep(120, 660.0, 260.0, 20.0, 0.66, noiseAmt = 0.03)
 
                 SoundEffect.NAVIGATION -> when (profile) {
+                    SoundProfile.ANIME_SFX -> synthChime(
+                        durationMs = 58,
+                        freqs = doubleArrayOf(1046.5, 1567.98),
+                        amps = doubleArrayOf(0.58, 0.28),
+                        decay = 46.0,
+                        clickNoise = 0.14
+                    )
                     SoundProfile.MECHANICAL -> synthMechanicalClick(42, 2400.0, 220.0, 0.75)
                     SoundProfile.MINIMAL -> synthChime(32, doubleArrayOf(980.0), doubleArrayOf(0.65), 70.0, 0.10)
                     else -> synthChime(
@@ -333,6 +358,30 @@ class SoundManager(context: Context) {
                 val fadeOut = if (i > count - 120) (count - i) / 120.0 else 1.0
                 val s = (click + bassThock + chime) * fadeOut
                 out[i] = (s.coerceIn(-0.95, 0.95) * Short.MAX_VALUE).toInt().toShort()
+            }
+            return out
+        }
+
+        /** Layered anime ultimate impact: kinetic sub-bass drop + katana steel transient + crystalline RPG chord */
+        private fun synthAnimeUltimateImpact(): ShortArray {
+            val count = (SAMPLE_RATE * 290) / 1000
+            val out = ShortArray(count)
+            val rng = Random(2025)
+            var subPhase = 0.0
+            for (i in 0 until count) {
+                val t = i.toDouble() / SAMPLE_RATE
+                val subFreq = 165.0 * exp(-12.0 * t) + 52.0
+                subPhase += 2.0 * PI * subFreq / SAMPLE_RATE
+                val subSlam = sin(subPhase) * exp(-14.0 * t) * 0.56
+                val bladeSlash = (sin(2.0 * PI * 2950.0 * t) * 0.28 +
+                    (rng.nextDouble() * 2.0 - 1.0) * 0.36) * exp(-95.0 * t)
+                val shimmer = (sin(2.0 * PI * 587.33 * t) * 0.24 +
+                    sin(2.0 * PI * 880.0 * t) * 0.22 +
+                    sin(2.0 * PI * 1174.66 * t) * 0.18 +
+                    sin(2.0 * PI * 1760.0 * t) * 0.12) * exp(-10.5 * t)
+                val fadeOut = if (i > count - 180) (count - i) / 180.0 else 1.0
+                val s = ((subSlam + bladeSlash + shimmer) * fadeOut).coerceIn(-0.95, 0.95)
+                out[i] = (s * Short.MAX_VALUE).toInt().toShort()
             }
             return out
         }
@@ -458,9 +507,9 @@ class SoundManager(context: Context) {
                 }
             }
         }
-        // Preload default profile immediately, then warm remaining profiles in background
-        preloadProfileAsync(SoundProfile.FUTURISTIC)
-        SoundProfile.entries.filter { it != SoundProfile.FUTURISTIC }.forEach { profile ->
+        // Preload default anime profile immediately, then warm remaining profiles in background
+        preloadProfileAsync(SoundProfile.ANIME_SFX)
+        SoundProfile.entries.filter { it != SoundProfile.ANIME_SFX }.forEach { profile ->
             preloadProfileAsync(profile)
         }
     }

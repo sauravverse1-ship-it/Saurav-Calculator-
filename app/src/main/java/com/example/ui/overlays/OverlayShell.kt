@@ -76,9 +76,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
 import com.example.R
 import com.example.audio.HapticType
 import com.example.audio.SoundEffect
+import com.example.data.AnimeAtmosphere
 import com.example.data.CalculatorPreferences
 import com.example.data.local.CalculationHistoryEntity
 import com.example.ui.CalculatorUiState
@@ -88,6 +93,7 @@ import com.example.ui.components.CalcKeyCategory
 import com.example.ui.components.TactileCalcKey
 import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.ui.theme.LocalAetherPalette
+import com.example.ui.theme.LocalAnimeAtmosphere
 import com.example.ui.theme.OutfitFamily
 import com.example.ui.theme.SpaceGroteskFamily
 import java.text.SimpleDateFormat
@@ -104,8 +110,19 @@ fun GlassBottomSheetOverlay(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val palette = LocalAetherPalette.current
+    val atmosphere = LocalAnimeAtmosphere.current
     if (visible) {
         BackHandler(onBack = onDismiss)
+    }
+
+    val isSystemHud = atmosphere == AnimeAtmosphere.SHADOW_MONARCH || atmosphere == AnimeAtmosphere.CYBER_MECHA
+    val hudHeaderTag = when (atmosphere) {
+        AnimeAtmosphere.SHADOW_MONARCH -> "[ SYSTEM WINDOW ]"
+        AnimeAtmosphere.BREATHING_ARTS -> "[ BREATHING FORM ]"
+        AnimeAtmosphere.CRIMSON_RIPCORD -> "[ DEVIL CONTRACT ]"
+        AnimeAtmosphere.ZERO_RETURN -> "[ RETURN POINT ]"
+        AnimeAtmosphere.CYBER_MECHA -> "[ TERMINAL HUD ]"
+        else -> null
     }
 
     AnimatedVisibility(
@@ -116,7 +133,7 @@ fun GlassBottomSheetOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.62f))
+                .background(Color.Black.copy(alpha = 0.64f))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -132,16 +149,22 @@ fun GlassBottomSheetOverlay(
                     .widthIn(max = 580.dp)
                     .animateEnterExit(
                         enter = slideInVertically(
-                            spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)
+                            spring(dampingRatio = 0.66f, stiffness = Spring.StiffnessMediumLow)
                         ) { it },
                         exit = slideOutVertically { it }
                     )
                     .shadow(24.dp, RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp))
                     .clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp))
-                    .background(Color(0xF6121622))
+                    .background(Color(0xF6111420))
                     .border(
-                        width = 1.dp,
-                        color = palette.accent.copy(alpha = 0.25f),
+                        width = if (isSystemHud) 1.4.dp else 1.dp,
+                        brush = Brush.horizontalGradient(
+                            listOf(
+                                palette.accent.copy(alpha = 0.55f),
+                                palette.ambientGlowSecondary.copy(alpha = 0.40f),
+                                palette.accent.copy(alpha = 0.55f)
+                            )
+                        ),
                         shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
                     )
                     .clickable(
@@ -163,16 +186,16 @@ fun GlassBottomSheetOverlay(
                     .navigationBarsPadding()
                     .padding(horizontal = 20.dp, vertical = 14.dp)
             ) {
-                // Drag handle pill
+                // Drag handle pill (tinted with active anime accent)
                 Box(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
-                        .width(42.dp)
+                        .width(46.dp)
                         .height(4.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.24f))
+                        .background(palette.accent.copy(alpha = 0.52f))
                 )
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -180,6 +203,16 @@ fun GlassBottomSheetOverlay(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
+                        if (hudHeaderTag != null) {
+                            Text(
+                                text = hudHeaderTag,
+                                color = palette.accent,
+                                fontFamily = JetBrainsMonoFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 10.sp,
+                                letterSpacing = 1.4.sp
+                            )
+                        }
                         Text(
                             text = title,
                             color = Color(0xFFF8FAFC),
@@ -235,8 +268,18 @@ fun GlassDialogOverlay(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val palette = LocalAetherPalette.current
+    val atmosphere = LocalAnimeAtmosphere.current
     if (visible) {
         BackHandler(onBack = onDismiss)
+    }
+
+    val isSystemHud = atmosphere == AnimeAtmosphere.SHADOW_MONARCH || atmosphere == AnimeAtmosphere.CYBER_MECHA
+    val hudHeaderTag = when (atmosphere) {
+        AnimeAtmosphere.SHADOW_MONARCH -> "[ SYSTEM NOTICE ]"
+        AnimeAtmosphere.BREATHING_ARTS -> "[ BREATHING ARTS ]"
+        AnimeAtmosphere.CRIMSON_RIPCORD -> "[ PUBLIC SAFETY HUD ]"
+        AnimeAtmosphere.ZERO_RETURN -> "[ CHECKPOINT ]"
+        else -> null
     }
 
     AnimatedVisibility(
@@ -247,7 +290,7 @@ fun GlassDialogOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.66f))
+                .background(Color.Black.copy(alpha = 0.68f))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -264,15 +307,40 @@ fun GlassDialogOverlay(
                     .widthIn(max = 520.dp)
                     .animateEnterExit(
                         enter = scaleIn(
-                            spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
-                            initialScale = 0.88f
+                            spring(dampingRatio = 0.56f, stiffness = Spring.StiffnessMediumLow),
+                            initialScale = 0.85f
                         ) + fadeIn(),
                         exit = scaleOut(targetScale = 0.92f) + fadeOut()
                     )
                     .shadow(26.dp, RoundedCornerShape(28.dp))
                     .clip(RoundedCornerShape(28.dp))
-                    .background(Color(0xF7121622))
-                    .border(1.dp, palette.accent.copy(alpha = 0.30f), RoundedCornerShape(28.dp))
+                    .background(Color(0xF7111420))
+                    .border(
+                        width = if (isSystemHud) 1.5.dp else 1.1.dp,
+                        brush = Brush.linearGradient(
+                            listOf(
+                                palette.accent.copy(alpha = 0.62f),
+                                palette.ambientGlowSecondary.copy(alpha = 0.42f)
+                            )
+                        ),
+                        shape = RoundedCornerShape(28.dp)
+                    )
+                    .drawBehind {
+                        if (isSystemHud) {
+                            val b = 16.dp.toPx()
+                            val p = 8.dp.toPx()
+                            val s = 2.dp.toPx()
+                            val c = palette.accent.copy(alpha = 0.72f)
+                            drawLine(c, Offset(p, p), Offset(p + b, p), s, StrokeCap.Round)
+                            drawLine(c, Offset(p, p), Offset(p, p + b), s, StrokeCap.Round)
+                            drawLine(c, Offset(size.width - p, p), Offset(size.width - p - b, p), s, StrokeCap.Round)
+                            drawLine(c, Offset(size.width - p, p), Offset(size.width - p, p + b), s, StrokeCap.Round)
+                            drawLine(c, Offset(p, size.height - p), Offset(p + b, size.height - p), s, StrokeCap.Round)
+                            drawLine(c, Offset(p, size.height - p), Offset(p, size.height - p - b), s, StrokeCap.Round)
+                            drawLine(c, Offset(size.width - p, size.height - p), Offset(size.width - p - b, size.height - p), s, StrokeCap.Round)
+                            drawLine(c, Offset(size.width - p, size.height - p), Offset(size.width - p, size.height - p - b), s, StrokeCap.Round)
+                        }
+                    }
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -286,6 +354,16 @@ fun GlassDialogOverlay(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
+                        if (hudHeaderTag != null) {
+                            Text(
+                                text = hudHeaderTag,
+                                color = palette.accent,
+                                fontFamily = JetBrainsMonoFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 10.sp,
+                                letterSpacing = 1.4.sp
+                            )
+                        }
                         Text(
                             text = title,
                             color = Color(0xFFF8FAFC),
@@ -434,9 +512,15 @@ fun FloatingSettingsOverlay(
                 onCheckedChange = { v -> onUpdatePrefs(SoundEffect.TOGGLE_SWITCH, HapticType.LIGHT) { it.copy(hapticEnabled = v) } }
             )
             SettingsSwitchRow(
-                label = "Ambient Lighting & Particles",
+                label = "Ambient Anime FX & Particles",
                 checked = prefs.backgroundEffectsEnabled,
                 onCheckedChange = { v -> onUpdatePrefs(SoundEffect.TOGGLE_SWITCH, HapticType.LIGHT) { it.copy(backgroundEffectsEnabled = v) } }
+            )
+            SettingsSwitchRow(
+                label = "Sakuga Impact Flashes",
+                subtitle = "Brief manga impact flash on Equals",
+                checked = prefs.impactFlashEnabled,
+                onCheckedChange = { v -> onUpdatePrefs(SoundEffect.TOGGLE_SWITCH, HapticType.LIGHT) { it.copy(impactFlashEnabled = v) } }
             )
             SettingsSwitchRow(
                 label = "3D Display Shadow",

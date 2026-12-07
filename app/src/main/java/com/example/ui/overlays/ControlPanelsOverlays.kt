@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,6 +56,7 @@ import kotlin.math.roundToInt
 /**
  * Overlay #4: Theme Customization Panel
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ThemeCustomizationOverlay(
     visible: Boolean,
@@ -62,76 +65,45 @@ fun ThemeCustomizationOverlay(
     onUpdatePrefs: (SoundEffect, HapticType, (CalculatorPreferences) -> CalculatorPreferences) -> Unit
 ) {
     val palette = LocalAetherPalette.current
+    val animeEditions = CalcThemeId.entries.filter { it.isFeaturedAnime }
+    val studioThemes = CalcThemeId.entries.filterNot { it.isFeaturedAnime }
+
     GlassBottomSheetOverlay(
         visible = visible,
-        title = "Themes & Atmosphere",
-        subtitle = "Switch palettes, accent glow & ambient motion",
+        title = "Themes & Anime FX",
+        subtitle = "Switch anime atmospheres, accent glow & Sakuga motion",
         onDismiss = onDismiss
     ) {
         Column(
             modifier = Modifier
-                .heightIn(max = 480.dp)
+                .heightIn(max = 500.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // 2-column theme cards with live swatch preview
-            CalcThemeId.entries.chunked(2).forEach { pair ->
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    pair.forEach { themeId ->
-                        val preview = resolveRawPalette(themeId, AccentOverride.THEME_DEFAULT)
-                        val selected = prefs.themeId == themeId
-                        Column(
-                            modifier = Modifier
-                                .testTag("theme_card_${themeId.name.lowercase()}")
-                                .weight(1f)
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(
-                                    Brush.linearGradient(listOf(preview.backgroundTop, preview.backgroundBottom))
-                                )
-                                .border(
-                                    width = if (selected) 2.5.dp else 1.dp,
-                                    color = if (selected) palette.accent else Color.White.copy(alpha = 0.16f),
-                                    shape = RoundedCornerShape(18.dp)
-                                )
-                                .springBounceClickable {
-                                    onUpdatePrefs(SoundEffect.THEME_SWITCH, HapticType.CONFIRM) {
-                                        it.copy(themeId = themeId)
-                                    }
-                                }
-                                .padding(12.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(preview.accent))
-                                    Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(preview.equalsStart))
-                                    Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(preview.textPrimary))
-                                }
-                                if (selected) {
-                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = preview.accent, modifier = Modifier.size(16.dp))
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(10.dp))
-                            Text(
-                                text = themeId.displayName,
-                                color = preview.textPrimary,
-                                fontFamily = SpaceGroteskFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp
-                            )
-                            Text(
-                                text = themeId.tagline,
-                                color = preview.textSecondary,
-                                fontFamily = OutfitFamily,
-                                fontSize = 10.sp,
-                                lineHeight = 13.sp
-                            )
-                        }
-                    }
-                }
+            Text(
+                text = "ANIME EDITIONS · LIVE SAKUGA FX",
+                color = palette.accent,
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp,
+                letterSpacing = 1.2.sp
+            )
+
+            animeEditions.chunked(2).forEach { pair ->
+                ThemeCardRow(pair, prefs, palette.accent, onUpdatePrefs)
+            }
+
+            Text(
+                text = "STUDIO & ATMOSPHERE THEMES",
+                color = Color(0xFF94A3B8),
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp,
+                letterSpacing = 1.2.sp
+            )
+
+            studioThemes.chunked(2).forEach { pair ->
+                ThemeCardRow(pair, prefs, palette.accent, onUpdatePrefs)
             }
 
             Text(
@@ -142,9 +114,10 @@ fun ThemeCustomizationOverlay(
                 fontSize = 11.sp,
                 letterSpacing = 1.2.sp
             )
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 AccentOverride.entries.forEach { accentOpt ->
                     val swatch = accentOpt.hex?.let { Color(it) } ?: resolveRawPalette(prefs.themeId, AccentOverride.THEME_DEFAULT).accent
@@ -175,11 +148,19 @@ fun ThemeCustomizationOverlay(
             }
 
             SettingsSwitchRow(
-                label = "Ambient Lighting & Particles",
-                subtitle = "Drifting nebula gradients & equals shockwave",
+                label = "Ambient Anime FX & Particles",
+                subtitle = "Live theme canvas, slashes, speed-lines & shockwaves",
                 checked = prefs.backgroundEffectsEnabled,
                 onCheckedChange = { v ->
                     onUpdatePrefs(SoundEffect.TOGGLE_SWITCH, HapticType.LIGHT) { it.copy(backgroundEffectsEnabled = v) }
+                }
+            )
+            SettingsSwitchRow(
+                label = "Sakuga Impact Flashes",
+                subtitle = "Brief 2-frame manga flash on Equals ultimate",
+                checked = prefs.impactFlashEnabled,
+                onCheckedChange = { v ->
+                    onUpdatePrefs(SoundEffect.TOGGLE_SWITCH, HapticType.LIGHT) { it.copy(impactFlashEnabled = v) }
                 }
             )
             SettingsSwitchRow(
@@ -190,6 +171,90 @@ fun ThemeCustomizationOverlay(
                     onUpdatePrefs(SoundEffect.TOGGLE_SWITCH, HapticType.LIGHT) { it.copy(posterShadowEnabled = v) }
                 }
             )
+        }
+    }
+}
+
+@Composable
+private fun ThemeCardRow(
+    pair: List<CalcThemeId>,
+    prefs: CalculatorPreferences,
+    activeAccent: Color,
+    onUpdatePrefs: (SoundEffect, HapticType, (CalculatorPreferences) -> CalculatorPreferences) -> Unit
+) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        pair.forEach { themeId ->
+            val preview = resolveRawPalette(themeId, AccentOverride.THEME_DEFAULT)
+            val selected = prefs.themeId == themeId
+            Column(
+                modifier = Modifier
+                    .testTag("theme_card_${themeId.name.lowercase()}")
+                    .weight(1f)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(
+                        Brush.linearGradient(listOf(preview.backgroundTop, preview.backgroundBottom))
+                    )
+                    .border(
+                        width = if (selected) 2.5.dp else 1.dp,
+                        color = if (selected) activeAccent else preview.accent.copy(alpha = if (themeId.isFeaturedAnime) 0.42f else 0.16f),
+                        shape = RoundedCornerShape(18.dp)
+                    )
+                    .springBounceClickable {
+                        onUpdatePrefs(SoundEffect.THEME_SWITCH, HapticType.CONFIRM) {
+                            it.copy(themeId = themeId)
+                        }
+                    }
+                    .padding(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Box(modifier = Modifier.size(11.dp).clip(CircleShape).background(preview.accent))
+                        Box(modifier = Modifier.size(11.dp).clip(CircleShape).background(preview.equalsStart))
+                        Box(modifier = Modifier.size(11.dp).clip(CircleShape).background(preview.ambientGlowSecondary))
+                    }
+                    if (selected) {
+                        Icon(Icons.Rounded.Check, contentDescription = null, tint = preview.accent, modifier = Modifier.size(16.dp))
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = themeId.displayName,
+                    color = preview.textPrimary,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp
+                )
+                Text(
+                    text = themeId.tagline,
+                    color = preview.textSecondary,
+                    fontFamily = OutfitFamily,
+                    fontSize = 10.sp,
+                    lineHeight = 13.sp
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(preview.accent.copy(alpha = 0.18f))
+                        .border(0.8.dp, preview.accent.copy(alpha = 0.45f), RoundedCornerShape(50))
+                        .padding(horizontal = 7.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = themeId.atmosphere.fxBadge,
+                        color = preview.accent,
+                        fontFamily = JetBrainsMonoFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 9.sp
+                    )
+                }
+            }
+        }
+        if (pair.size == 1) {
+            Spacer(modifier = Modifier.weight(1f))
         }
     }
 }

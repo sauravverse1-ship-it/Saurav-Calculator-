@@ -7,6 +7,7 @@ import com.example.audio.HapticEngine
 import com.example.audio.HapticType
 import com.example.audio.SoundEffect
 import com.example.audio.SoundManager
+import com.example.data.CalcThemeId
 import com.example.data.CalculatorMode
 import com.example.data.CalculatorPreferences
 import com.example.data.SoundProfile
@@ -66,6 +67,8 @@ data class CalculatorUiState(
     val errorShakeNonce: Int = 0,
     val resultRevealNonce: Int = 0,
     val clearSweepNonce: Int = 0,
+    val themeSwitchNonce: Int = 0,
+    val comboCount: Int = 0,
     val activeOverlay: OverlayType = OverlayType.NONE,
     val toolbarExpanded: Boolean = false,
     val toast: ToastMessage? = null,
@@ -109,6 +112,9 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     val uiState: StateFlow<CalculatorUiState> = _uiState.asStateFlow()
 
     private var toastJob: Job? = null
+    private var comboDecayJob: Job? = null
+    private var lastTapMs: Long = 0L
+    private var lastObservedThemeId: CalcThemeId? = null
 
     init {
         viewModelScope.launch {
@@ -116,7 +122,35 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                 soundManager.updatePreferences(prefs)
                 hapticEngine.updatePreferences(prefs)
                 reformatCurrentDisplay(prefs)
+                val prevTheme = lastObservedThemeId
+                if (prevTheme != null && prevTheme != prefs.themeId) {
+                    _uiState.update { it.copy(themeSwitchNonce = it.themeSwitchNonce + 1) }
+                }
+                lastObservedThemeId = prefs.themeId
             }
+        }
+    }
+
+    private fun registerComboHit() {
+        val now = System.currentTimeMillis()
+        val isStreak = (now - lastTapMs) <= 1250L
+        lastTapMs = now
+        _uiState.update { state ->
+            val nextCombo = if (isStreak) (state.comboCount + 1).coerceAtMost(99) else 1
+            state.copy(comboCount = nextCombo)
+        }
+        comboDecayJob?.cancel()
+        comboDecayJob = viewModelScope.launch {
+            delay(1900L)
+            _uiState.update { it.copy(comboCount = 0) }
+        }
+    }
+
+    private fun dischargeComboAfterUltimate() {
+        comboDecayJob?.cancel()
+        comboDecayJob = viewModelScope.launch {
+            delay(680L)
+            _uiState.update { it.copy(comboCount = 0) }
         }
     }
 
@@ -217,6 +251,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
         val pitch = digit.toIntOrNull() ?: 5
         soundManager.play(SoundEffect.DIGIT_TAP, pitchVariant = pitch)
         hapticEngine.trigger(HapticType.LIGHT)
+        registerComboHit()
 
         _uiState.update { state ->
             val nextExpr = if (state.justEvaluated || state.errorMessage != null) {
@@ -267,6 +302,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     fun onOperator(op: String) {
         soundManager.play(SoundEffect.OPERATOR)
         hapticEngine.trigger(HapticType.MEDIUM)
+        registerComboHit()
 
         _uiState.update { state ->
             val operators = setOf('+', '−', '×', '÷', '^', '-', '*', '/')
@@ -406,6 +442,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     fun onScientificFunction(token: String) {
         soundManager.play(SoundEffect.OPERATOR)
         hapticEngine.trigger(HapticType.MEDIUM)
+        registerComboHit()
 
         _uiState.update { state ->
             val base = when {
@@ -456,6 +493,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     fun onClear() {
         soundManager.play(SoundEffect.CLEAR_DELETE)
         hapticEngine.trigger(HapticType.MEDIUM)
+        comboDecayJob?.cancel()
         _uiState.update { state ->
             state.copy(
                 expression = "",
@@ -465,6 +503,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                 rawResult = BigDecimal.ZERO,
                 justEvaluated = false,
                 errorMessage = null,
+                comboCount = 0,
                 clearSweepNonce = state.clearSweepNonce + 1,
                 lastKeyPressed = "C"
             )
@@ -540,6 +579,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                         lastKeyPressed = "="
                     )
                 }
+                dischargeComboAfterUltimate()
 
                 // Save to local Room history if expression had an operation or function
                 val hasOp = exprToEval.any { ch -> ch in setOf('+', '−', '-', '×', '*', '÷', '/', '^', '%', '!', '√', '∛', '(') } ||

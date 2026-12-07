@@ -13,6 +13,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -81,6 +83,7 @@ import kotlin.math.roundToInt
  * in real time as the user customizes Theme, Accent, Button Shape, Typography,
  * Animation Intensity, Ambient FX, Sound Profile, Haptics, and Formatting.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CustomizationStudioOverlay(
     visible: Boolean,
@@ -252,50 +255,39 @@ fun CustomizationStudioOverlay(
                         .padding(horizontal = 16.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
-                    // 1. Themes
-                    StudioSection("VISUAL THEME") {
+                    // 1. Anime Editions & Visual Themes
+                    val animeThemes = CalcThemeId.entries.filter { it.isFeaturedAnime }
+                    val studioThemes = CalcThemeId.entries.filterNot { it.isFeaturedAnime }
+
+                    StudioSection("ANIME EDITIONS · LIVE SAKUGA FX") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            CalcThemeId.entries.chunked(2).forEach { pair ->
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    pair.forEach { id ->
-                                        val p = resolveRawPalette(id, AccentOverride.THEME_DEFAULT)
-                                        val selected = prefs.themeId == id
-                                        Row(
-                                            modifier = Modifier
-                                                .testTag("studio_theme_${id.name.lowercase()}")
-                                                .weight(1f)
-                                                .clip(RoundedCornerShape(16.dp))
-                                                .background(Brush.linearGradient(listOf(p.backgroundTop, p.backgroundBottom)))
-                                                .border(
-                                                    width = if (selected) 2.5.dp else 1.dp,
-                                                    color = if (selected) palette.accent else Color.White.copy(alpha = 0.16f),
-                                                    shape = RoundedCornerShape(16.dp)
-                                                )
-                                                .springBounceClickable(intensity = prefs.animationIntensity) {
-                                                    onUpdatePrefs(SoundEffect.THEME_SWITCH, HapticType.CONFIRM) { it.copy(themeId = id) }
-                                                }
-                                                .padding(12.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Text(id.displayName, color = p.textPrimary, fontFamily = SpaceGroteskFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                            Box(modifier = Modifier.size(14.dp).clip(CircleShape).background(p.accent))
-                                        }
-                                    }
-                                }
+                            animeThemes.chunked(2).forEach { pair ->
+                                StudioThemePairRow(pair, prefs, palette.accent, onUpdatePrefs)
                             }
                         }
                     }
 
-                    // 2. Accent Override
+                    StudioSection("STUDIO & ATMOSPHERE THEMES") {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            studioThemes.chunked(2).forEach { pair ->
+                                StudioThemePairRow(pair, prefs, palette.accent, onUpdatePrefs)
+                            }
+                        }
+                    }
+
+                    // 2. Accent Override (FlowRow for all 14 accents)
                     StudioSection("ACCENT COLOR") {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
                             AccentOverride.entries.forEach { acc ->
                                 val color = acc.hex?.let { Color(it) } ?: resolveRawPalette(prefs.themeId, AccentOverride.THEME_DEFAULT).accent
                                 val selected = prefs.accentOverride == acc
                                 Box(
                                     modifier = Modifier
-                                        .size(40.dp)
+                                        .size(38.dp)
                                         .clip(CircleShape)
                                         .background(color)
                                         .border(if (selected) 3.dp else 1.dp, if (selected) Color.White else Color.White.copy(alpha = 0.25f), CircleShape)
@@ -345,8 +337,8 @@ fun CustomizationStudioOverlay(
                     }
 
                     // 5. Animation Physics Intensity
-                    StudioSection("MOTION & SPRING PHYSICS") {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StudioSection("MOTION & SAKUGA PHYSICS") {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                             AnimationIntensity.entries.forEach { intensity ->
                                 StudioPillChoice(
                                     label = intensity.displayName,
@@ -358,8 +350,12 @@ fun CustomizationStudioOverlay(
                             }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
-                        SettingsSwitchRow("Ambient Lighting & Particles", prefs.backgroundEffectsEnabled, { v ->
+                        SettingsSwitchRow("Ambient Anime FX & Particles", prefs.backgroundEffectsEnabled, { v ->
                             onUpdatePrefs(SoundEffect.TOGGLE_SWITCH, HapticType.LIGHT) { it.copy(backgroundEffectsEnabled = v) }
+                        })
+                        Spacer(modifier = Modifier.height(6.dp))
+                        SettingsSwitchRow("Sakuga Impact Flashes", prefs.impactFlashEnabled, { v ->
+                            onUpdatePrefs(SoundEffect.TOGGLE_SWITCH, HapticType.LIGHT) { it.copy(impactFlashEnabled = v) }
                         })
                         Spacer(modifier = Modifier.height(6.dp))
                         SettingsSwitchRow("3D Poster Depth Shadow", prefs.posterShadowEnabled, { v ->
@@ -367,14 +363,18 @@ fun CustomizationStudioOverlay(
                         })
                     }
 
-                    // 6. Sound Profile & Volume
+                    // 6. Sound Profile & Volume (FlowRow for 5 profiles)
                     StudioSection("SOUND DESIGN") {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(7.dp),
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
                             SoundProfile.entries.forEach { profile ->
                                 StudioPillChoice(
                                     label = profile.displayName,
                                     selected = prefs.soundProfile == profile,
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier.widthIn(min = 96.dp)
                                 ) {
                                     onUpdatePrefs(SoundEffect.EQUALS, HapticType.MEDIUM) { it.copy(soundProfile = profile, soundEnabled = true) }
                                     onPreviewSound(profile)
@@ -465,6 +465,48 @@ private fun StudioSection(
 }
 
 @Composable
+private fun StudioThemePairRow(
+    pair: List<CalcThemeId>,
+    prefs: CalculatorPreferences,
+    activeAccent: Color,
+    onUpdatePrefs: (SoundEffect, HapticType, (CalculatorPreferences) -> CalculatorPreferences) -> Unit
+) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        pair.forEach { id ->
+            val p = resolveRawPalette(id, AccentOverride.THEME_DEFAULT)
+            val selected = prefs.themeId == id
+            Row(
+                modifier = Modifier
+                    .testTag("studio_theme_${id.name.lowercase()}")
+                    .weight(1f)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Brush.linearGradient(listOf(p.backgroundTop, p.backgroundBottom)))
+                    .border(
+                        width = if (selected) 2.5.dp else 1.dp,
+                        color = if (selected) activeAccent else p.accent.copy(alpha = if (id.isFeaturedAnime) 0.45f else 0.16f),
+                        shape = RoundedCornerShape(16.dp)
+                    )
+                    .springBounceClickable(intensity = prefs.animationIntensity) {
+                        onUpdatePrefs(SoundEffect.THEME_SWITCH, HapticType.CONFIRM) { it.copy(themeId = id) }
+                    }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(id.displayName, color = p.textPrimary, fontFamily = SpaceGroteskFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
+                    Text(id.atmosphere.fxBadge, color = p.accent, fontFamily = JetBrainsMonoFamily, fontWeight = FontWeight.SemiBold, fontSize = 9.sp, maxLines = 1)
+                }
+                Box(modifier = Modifier.size(13.dp).clip(CircleShape).background(p.accent))
+            }
+        }
+        if (pair.size == 1) {
+            Spacer(modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
 private fun StudioPillChoice(
     label: String,
     selected: Boolean,
@@ -478,7 +520,7 @@ private fun StudioPillChoice(
             .background(if (selected) palette.accent else Color.White.copy(alpha = 0.07f))
             .border(1.dp, if (selected) palette.accent else Color.White.copy(alpha = 0.11f), RoundedCornerShape(13.dp))
             .springBounceClickable(onClick = onClick)
-            .padding(vertical = 11.dp, horizontal = 6.dp),
+            .padding(vertical = 11.dp, horizontal = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(

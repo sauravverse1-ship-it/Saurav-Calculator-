@@ -68,15 +68,22 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.StrokeCap
 import com.example.R
+import com.example.data.AnimationIntensity
+import com.example.data.AnimeAtmosphere
 import com.example.data.CalculatorPreferences
 import com.example.data.DisplayFontStyle
 import com.example.ui.CalculatorUiState
 import com.example.ui.animation.springBounceClickable
 import com.example.ui.theme.LocalAetherPalette
+import com.example.ui.theme.LocalAnimeAtmosphere
 import com.example.ui.theme.OutfitFamily
 import com.example.ui.theme.SpaceGroteskFamily
 import com.example.ui.theme.displayFontFamily
+import kotlinx.coroutines.delay
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -93,29 +100,41 @@ fun AnimatedCalculatorDisplay(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalAetherPalette.current
+    val atmosphere = LocalAnimeAtmosphere.current
     val displayFont = displayFontFamily(prefs.displayFont)
 
-    // Result reveal elastic pop animation
+    // Result reveal Sakuga hitstop + elastic zoom-slam animation
     val revealScale = remember { Animatable(1f) }
     LaunchedEffect(state.resultRevealNonce) {
         if (state.resultRevealNonce > 0) {
-            revealScale.snapTo(0.92f)
+            val isSakuga = prefs.animationIntensity == AnimationIntensity.ANIME_OVERDRIVE
+            revealScale.snapTo(if (isSakuga) 0.87f else 0.92f)
+            if (isSakuga) {
+                // Brief anime hitstop frame before explosive rebound
+                delay(24L)
+            }
             revealScale.animateTo(
-                targetValue = 1.045f,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
+                targetValue = if (isSakuga) 1.075f else 1.045f,
+                animationSpec = spring(
+                    dampingRatio = if (isSakuga) 0.42f else Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMedium
+                )
             )
             revealScale.animateTo(
                 targetValue = 1f,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
             )
         }
     }
 
-    // Error horizontal shake animation
+    // Error horizontal shake animation (drives chromatic split glitch below)
     val shakeOffset = remember { Animatable(0f) }
     LaunchedEffect(state.errorShakeNonce) {
         if (state.errorShakeNonce > 0) {
-            for (target in listOf(22f, -20f, 14f, -10f, 5f, 0f)) {
+            for (target in listOf(26f, -24f, 16f, -12f, 6f, 0f)) {
                 shakeOffset.animateTo(target, spring(dampingRatio = 0.65f, stiffness = 3600f))
             }
         }
@@ -210,6 +229,33 @@ fun AnimatedCalculatorDisplay(
                         letterSpacing = 0.8.sp
                     )
                 }
+
+                // Kinetic Anime Combo Meter Pill (appears at 3+ rapid taps)
+                AnimatedVisibility(
+                    visible = state.comboCount >= 3,
+                    enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(),
+                    exit = scaleOut() + fadeOut()
+                ) {
+                    val isOverdrive = state.comboCount >= 8
+                    val comboColor = if (isOverdrive) palette.ambientGlowSecondary else palette.accent
+                    Box(
+                        modifier = Modifier
+                            .testTag("anime_combo_pill")
+                            .clip(RoundedCornerShape(50))
+                            .background(comboColor.copy(alpha = 0.22f))
+                            .border(1.dp, comboColor.copy(alpha = 0.75f), RoundedCornerShape(50))
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = if (isOverdrive) "${state.comboCount}× SAKUGA" else "${state.comboCount}× COMBO",
+                            color = comboColor,
+                            fontFamily = SpaceGroteskFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 11.sp,
+                            letterSpacing = 0.8.sp
+                        )
+                    }
+                }
             }
 
             // Expandable Calculation Details trigger pill
@@ -296,6 +342,9 @@ fun AnimatedCalculatorDisplay(
             hScroll.animateScrollTo(hScroll.maxValue)
         }
 
+        val showHudBrackets = atmosphere == AnimeAtmosphere.SHADOW_MONARCH || atmosphere == AnimeAtmosphere.CYBER_MECHA
+        val glitchShift = shakeOffset.value
+
         Box(
             modifier = Modifier
                 .testTag("calculator_display_result")
@@ -303,6 +352,23 @@ fun AnimatedCalculatorDisplay(
                 .offset { IntOffset(shakeOffset.value.roundToInt(), 0) }
                 .scale(revealScale.value * clearPulse.value)
                 .clip(RoundedCornerShape(24.dp))
+                .drawBehind {
+                    if (showHudBrackets) {
+                        val bLen = 14.dp.toPx()
+                        val pad = 4.dp.toPx()
+                        val stroke = 1.8.dp.toPx()
+                        val c = palette.accent.copy(alpha = 0.55f)
+                        // Four glowing RPG System corner brackets around the display readout
+                        drawLine(c, Offset(pad, pad), Offset(pad + bLen, pad), stroke, StrokeCap.Round)
+                        drawLine(c, Offset(pad, pad), Offset(pad, pad + bLen), stroke, StrokeCap.Round)
+                        drawLine(c, Offset(size.width - pad, pad), Offset(size.width - pad - bLen, pad), stroke, StrokeCap.Round)
+                        drawLine(c, Offset(size.width - pad, pad), Offset(size.width - pad, pad + bLen), stroke, StrokeCap.Round)
+                        drawLine(c, Offset(pad, size.height - pad), Offset(pad + bLen, size.height - pad), stroke, StrokeCap.Round)
+                        drawLine(c, Offset(pad, size.height - pad), Offset(pad, size.height - pad - bLen), stroke, StrokeCap.Round)
+                        drawLine(c, Offset(size.width - pad, size.height - pad), Offset(size.width - pad - bLen, size.height - pad), stroke, StrokeCap.Round)
+                        drawLine(c, Offset(size.width - pad, size.height - pad), Offset(size.width - pad, size.height - pad - bLen), stroke, StrokeCap.Round)
+                    }
+                }
                 .combinedClickable(
                     onClick = {
                         if (state.displayValue != "0" && state.errorMessage == null) {
@@ -311,7 +377,7 @@ fun AnimatedCalculatorDisplay(
                     },
                     onLongClick = onCopyResult
                 )
-                .padding(vertical = 8.dp, horizontal = 6.dp),
+                .padding(vertical = 10.dp, horizontal = 8.dp),
             contentAlignment = Alignment.Center
         ) {
             if (state.justEvaluated && displayText.length <= 18) {
@@ -359,6 +425,32 @@ fun AnimatedCalculatorDisplay(
                     modifier = Modifier.horizontalScroll(hScroll),
                     contentAlignment = Alignment.Center
                 ) {
+                    // Anime chromatic aberration split ghosts during error shake
+                    if (abs(glitchShift) > 0.6f) {
+                        val splitPx = (glitchShift * 0.28f).roundToInt()
+                        Text(
+                            text = displayText,
+                            fontFamily = displayFont,
+                            fontSize = animatedFontSize.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF00E5FF).copy(alpha = 0.55f),
+                            maxLines = 1,
+                            softWrap = false,
+                            letterSpacing = if (prefs.displayFont == DisplayFontStyle.POSTER_CONDENSED) 2.sp else 0.sp,
+                            modifier = Modifier.offset { IntOffset(-splitPx, -2) }
+                        )
+                        Text(
+                            text = displayText,
+                            fontFamily = displayFont,
+                            fontSize = animatedFontSize.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFFFF2A85).copy(alpha = 0.55f),
+                            maxLines = 1,
+                            softWrap = false,
+                            letterSpacing = if (prefs.displayFont == DisplayFontStyle.POSTER_CONDENSED) 2.sp else 0.sp,
+                            modifier = Modifier.offset { IntOffset(splitPx, 2) }
+                        )
+                    }
                     if (prefs.posterShadowEnabled) {
                         Text(
                             text = displayText,
@@ -383,7 +475,7 @@ fun AnimatedCalculatorDisplay(
                         style = TextStyle(
                             shadow = if (prefs.posterShadowEnabled && !palette.isLight) {
                                 Shadow(
-                                    color = palette.accent.copy(alpha = 0.25f),
+                                    color = palette.accent.copy(alpha = 0.28f),
                                     offset = Offset(0f, 0f),
                                     blurRadius = 18f
                                 )
