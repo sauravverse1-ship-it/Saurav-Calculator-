@@ -296,8 +296,8 @@ private fun DrawScope.drawShadowMonarchAtmosphere(
     val w = size.width
     val h = size.height
 
-    // Subtle RPG System blueprint grid lines
-    val gridAlpha = (0.045f + comboEnergy * 0.05f) * intensityBoost.coerceAtMost(1.2f)
+    // Whisper-subtle RPG System blueprint grid lines
+    val gridAlpha = (0.026f + comboEnergy * 0.045f) * intensityBoost.coerceAtMost(1.15f)
     val stepX = w / 7f
     val stepY = h / 12f
     for (i in 1..6) {

@@ -34,7 +34,7 @@ class PreferencesRepository(private val context: Context) {
     private object Keys {
         val THEME_ID = stringPreferencesKey("theme_id")
         val ACCENT_OVERRIDE = stringPreferencesKey("accent_override")
-        val BUTTON_SHAPE = stringPreferencesKey("button_shape")
+        val BUTTON_SHAPE = stringPreferencesKey("button_shape_v2")
         val DISPLAY_FONT = stringPreferencesKey("display_font")
         val ANIMATION_INTENSITY = stringPreferencesKey("animation_intensity")
         val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
@@ -65,7 +65,7 @@ class PreferencesRepository(private val context: Context) {
             accentOverride = prefs[Keys.ACCENT_OVERRIDE]?.let { runCatching { AccentOverride.valueOf(it) }.getOrNull() }
                 ?: AccentOverride.THEME_DEFAULT,
             buttonShape = prefs[Keys.BUTTON_SHAPE]?.let { runCatching { ButtonShapeStyle.valueOf(it) }.getOrNull() }
-                ?: ButtonShapeStyle.SQUIRCLE,
+                ?: ButtonShapeStyle.BORDERLESS_EDITORIAL,
             displayFont = prefs[Keys.DISPLAY_FONT]?.let { runCatching { DisplayFontStyle.valueOf(it) }.getOrNull() }
                 ?: DisplayFontStyle.POSTER_CONDENSED,
             animationIntensity = prefs[Keys.ANIMATION_INTENSITY]?.let { runCatching { AnimationIntensity.valueOf(it) }.getOrNull() }
@@ -114,7 +114,7 @@ class PreferencesRepository(private val context: Context) {
             val current = CalculatorPreferences(
                 themeId = prefs[Keys.THEME_ID]?.let { runCatching { CalcThemeId.valueOf(it) }.getOrNull() } ?: CalcThemeId.SHADOW_MONARCH,
                 accentOverride = prefs[Keys.ACCENT_OVERRIDE]?.let { runCatching { AccentOverride.valueOf(it) }.getOrNull() } ?: AccentOverride.THEME_DEFAULT,
-                buttonShape = prefs[Keys.BUTTON_SHAPE]?.let { runCatching { ButtonShapeStyle.valueOf(it) }.getOrNull() } ?: ButtonShapeStyle.SQUIRCLE,
+                buttonShape = prefs[Keys.BUTTON_SHAPE]?.let { runCatching { ButtonShapeStyle.valueOf(it) }.getOrNull() } ?: ButtonShapeStyle.BORDERLESS_EDITORIAL,
                 displayFont = prefs[Keys.DISPLAY_FONT]?.let { runCatching { DisplayFontStyle.valueOf(it) }.getOrNull() } ?: DisplayFontStyle.POSTER_CONDENSED,
                 animationIntensity = prefs[Keys.ANIMATION_INTENSITY]?.let { runCatching { AnimationIntensity.valueOf(it) }.getOrNull() } ?: AnimationIntensity.ANIME_OVERDRIVE,
                 soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,

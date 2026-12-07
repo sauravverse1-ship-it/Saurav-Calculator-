@@ -127,7 +127,7 @@ enum class CalculatorMode(val displayName: String, val shortLabel: String) {
 data class CalculatorPreferences(
     val themeId: CalcThemeId = CalcThemeId.SHADOW_MONARCH,
     val accentOverride: AccentOverride = AccentOverride.THEME_DEFAULT,
-    val buttonShape: ButtonShapeStyle = ButtonShapeStyle.SQUIRCLE,
+    val buttonShape: ButtonShapeStyle = ButtonShapeStyle.BORDERLESS_EDITORIAL,
     val displayFont: DisplayFontStyle = DisplayFontStyle.POSTER_CONDENSED,
     val animationIntensity: AnimationIntensity = AnimationIntensity.ANIME_OVERDRIVE,
     val soundEnabled: Boolean = true,

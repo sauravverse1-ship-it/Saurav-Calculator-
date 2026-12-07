@@ -49,7 +49,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -168,18 +171,20 @@ fun CustomizationStudioOverlay(
                         text = "12,626 × 9,595 =",
                         color = palette.textSecondary,
                         fontFamily = fontFam,
-                        fontSize = 16.sp,
-                        letterSpacing = 1.sp
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 19.sp,
+                        letterSpacing = 1.1.sp
                     )
+                    val previewFontSize = if (prefs.displayFont == DisplayFontStyle.POSTER_CONDENSED) 54.sp else 42.sp
                     Box(contentAlignment = Alignment.Center) {
                         if (prefs.posterShadowEnabled) {
                             Text(
                                 text = formattedPreview,
                                 color = palette.posterShadow.copy(alpha = if (palette.isLight) 0.35f else 0.72f),
                                 fontFamily = fontFam,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = if (prefs.displayFont == DisplayFontStyle.POSTER_CONDENSED) 48.sp else 36.sp,
-                                letterSpacing = 1.5.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = previewFontSize,
+                                letterSpacing = 1.6.sp,
                                 maxLines = 1,
                                 modifier = Modifier.offset(x = 2.dp, y = 3.dp)
                             )
@@ -188,9 +193,19 @@ fun CustomizationStudioOverlay(
                             text = formattedPreview,
                             color = palette.textPrimary,
                             fontFamily = fontFam,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = if (prefs.displayFont == DisplayFontStyle.POSTER_CONDENSED) 48.sp else 36.sp,
-                            letterSpacing = 1.5.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = previewFontSize,
+                            letterSpacing = 1.6.sp,
+                            maxLines = 1,
+                            style = TextStyle(drawStyle = Stroke(width = 2.2f, join = StrokeJoin.Round))
+                        )
+                        Text(
+                            text = formattedPreview,
+                            color = palette.textPrimary,
+                            fontFamily = fontFam,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = previewFontSize,
+                            letterSpacing = 1.6.sp,
                             maxLines = 1
                         )
                     }

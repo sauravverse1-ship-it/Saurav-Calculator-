@@ -58,22 +58,23 @@ fun StandardCalculatorKeypad(
     onOpenShortcuts: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalAetherPalette.current
     val activeTrailOp = state.expression.lastOrNull()?.toString().orEmpty()
-    val keySpacing = 11.dp
-    val rowHeight = 64.dp
+    val keySpacing = 10.dp
+    val rowHeight = 66.dp
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(keySpacing)
     ) {
-        // Quick Instrument Action Strip (fx, M, (), Studio, Keys)
+        // Minimal Ghost Instrument Strip (fx, M, (), Studio, Keys)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             UtilityMiniChip(
                 label = "fx",
@@ -121,6 +122,15 @@ fun StandardCalculatorKeypad(
                     .testTag("chip_shortcuts")
             )
         }
+
+        // Ultra-thin modern hairline divider separating calculation stage from keypad
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 2.dp)
+                .height(0.8.dp)
+                .background(palette.surfaceBorder.copy(alpha = if (palette.isLight) 0.55f else 0.45f))
+        )
 
         // Row 1: C  %  ⌫  ÷
         KeypadRow(rowHeight, keySpacing) {
@@ -436,20 +446,13 @@ private fun UtilityMiniChip(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalAetherPalette.current
-    val bg = if (highlighted) {
-        palette.accent.copy(alpha = 0.22f)
-    } else {
-        palette.surfaceGlass.copy(alpha = if (palette.isLight) 0.45f else 0.72f)
-    }
-    val fg = if (highlighted) palette.accent else palette.textPrimary
-    val border = if (highlighted) palette.accent.copy(alpha = 0.55f) else palette.surfaceBorder
+    val fg = if (highlighted) palette.accent else palette.textSecondary.copy(alpha = 0.88f)
 
     Box(
         modifier = modifier
-            .height(36.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(bg)
-            .border(1.dp, border, RoundedCornerShape(12.dp))
+            .height(38.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (highlighted) palette.accent.copy(alpha = 0.12f) else androidx.compose.ui.graphics.Color.Transparent)
             .springBounceClickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -469,8 +472,9 @@ private fun UtilityMiniChip(
                 text = label,
                 color = fg,
                 fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Medium,
                 fontSize = 11.sp,
+                letterSpacing = 0.3.sp,
                 maxLines = 1
             )
         }

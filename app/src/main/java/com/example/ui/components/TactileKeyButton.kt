@@ -88,20 +88,21 @@ fun TactileCalcKey(
     val isPressed = springCtrl.isPressed
     val maxDepthPx = with(LocalDensity.current) { 3.dp.toPx() }
 
-    val shape: Shape = when (shapeStyle) {
-        ButtonShapeStyle.SQUIRCLE -> RoundedCornerShape(22.dp)
-        ButtonShapeStyle.PILL -> CircleShape
-        ButtonShapeStyle.ROUNDED_SOFT -> RoundedCornerShape(14.dp)
-        ButtonShapeStyle.BORDERLESS_EDITORIAL -> RoundedCornerShape(20.dp)
-    }
-
     val isEditorial = shapeStyle == ButtonShapeStyle.BORDERLESS_EDITORIAL
+
+    val shape: Shape = when {
+        isEditorial && category == CalcKeyCategory.EQUALS -> CircleShape
+        shapeStyle == ButtonShapeStyle.SQUIRCLE -> RoundedCornerShape(22.dp)
+        shapeStyle == ButtonShapeStyle.PILL -> CircleShape
+        shapeStyle == ButtonShapeStyle.ROUNDED_SOFT -> RoundedCornerShape(14.dp)
+        else -> RoundedCornerShape(22.dp)
+    }
 
     val bgColor by animateColorAsState(
         targetValue = when {
             isEditorial && category != CalcKeyCategory.EQUALS -> {
-                if (isPressed) palette.accent.copy(alpha = 0.20f)
-                else if (isActiveHighlight) palette.accent.copy(alpha = 0.14f)
+                if (isPressed) palette.accent.copy(alpha = 0.14f)
+                else if (isActiveHighlight) palette.accent.copy(alpha = 0.10f)
                 else Color.Transparent
             }
             category == CalcKeyCategory.DIGIT -> if (isPressed) palette.keyDigitBg.copy(alpha = 0.72f) else palette.keyDigitBg
@@ -142,8 +143,8 @@ fun TactileCalcKey(
     }
 
     val shadowElevation: Dp = when {
+        category == CalcKeyCategory.EQUALS -> if (isPressed) 2.dp else if (isEditorial) 8.dp else 12.dp
         isEditorial -> 0.dp
-        category == CalcKeyCategory.EQUALS -> if (isPressed) 2.dp else 12.dp
         else -> if (isPressed) 0.dp else 2.dp
     }
 
@@ -158,10 +159,14 @@ fun TactileCalcKey(
     }
 
     val resolvedFontSize = fontSize ?: when (category) {
-        CalcKeyCategory.DIGIT -> if (displayFontStyle == DisplayFontStyle.POSTER_CONDENSED) 36.sp else 26.sp
-        CalcKeyCategory.OPERATOR -> 28.sp
+        CalcKeyCategory.DIGIT -> when {
+            displayFontStyle == DisplayFontStyle.POSTER_CONDENSED -> if (isEditorial) 40.sp else 36.sp
+            isEditorial -> 28.sp
+            else -> 26.sp
+        }
+        CalcKeyCategory.OPERATOR -> if (isEditorial) 30.sp else 28.sp
         CalcKeyCategory.EQUALS -> 30.sp
-        CalcKeyCategory.FUNCTION -> if (label.length > 2) 20.sp else 26.sp
+        CalcKeyCategory.FUNCTION -> if (label.length > 2) 20.sp else 25.sp
         CalcKeyCategory.SCIENTIFIC -> 15.sp
     }
 

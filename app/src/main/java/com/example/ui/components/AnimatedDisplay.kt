@@ -70,6 +70,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import com.example.R
 import com.example.data.AnimationIntensity
 import com.example.data.AnimeAtmosphere
@@ -213,22 +215,15 @@ fun AnimatedCalculatorDisplay(
                     }
                 }
 
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(palette.surfaceGlass.copy(alpha = if (palette.isLight) 0.42f else 0.72f))
-                        .border(1.dp, palette.surfaceBorder, RoundedCornerShape(50))
-                        .padding(horizontal = 9.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = if (prefs.useRadians) "RAD" else "DEG",
-                        color = palette.textSecondary,
-                        fontFamily = SpaceGroteskFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 11.sp,
-                        letterSpacing = 0.8.sp
-                    )
-                }
+                Text(
+                    text = if (prefs.useRadians) "RAD" else "DEG",
+                    color = palette.textSecondary.copy(alpha = 0.70f),
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 11.sp,
+                    letterSpacing = 1.2.sp,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                )
 
                 // Kinetic Anime Combo Meter Pill (appears at 3+ rapid taps)
                 AnimatedVisibility(
@@ -242,23 +237,23 @@ fun AnimatedCalculatorDisplay(
                         modifier = Modifier
                             .testTag("anime_combo_pill")
                             .clip(RoundedCornerShape(50))
-                            .background(comboColor.copy(alpha = 0.22f))
-                            .border(1.dp, comboColor.copy(alpha = 0.75f), RoundedCornerShape(50))
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                            .background(comboColor.copy(alpha = 0.16f))
+                            .border(0.8.dp, comboColor.copy(alpha = 0.65f), RoundedCornerShape(50))
+                            .padding(horizontal = 9.dp, vertical = 3.dp)
                     ) {
                         Text(
                             text = if (isOverdrive) "${state.comboCount}× SAKUGA" else "${state.comboCount}× COMBO",
                             color = comboColor,
                             fontFamily = SpaceGroteskFamily,
                             fontWeight = FontWeight.ExtraBold,
-                            fontSize = 11.sp,
-                            letterSpacing = 0.8.sp
+                            fontSize = 10.sp,
+                            letterSpacing = 0.9.sp
                         )
                     }
                 }
             }
 
-            // Expandable Calculation Details trigger pill
+            // Minimal Ghost Calculation Details trigger
             AnimatedVisibility(
                 visible = state.displayValue != "0" && state.errorMessage == null,
                 enter = fadeIn() + scaleIn(),
@@ -268,22 +263,20 @@ fun AnimatedCalculatorDisplay(
                     modifier = Modifier
                         .testTag("calc_details_chip")
                         .clip(RoundedCornerShape(50))
-                        .background(palette.surfaceGlass.copy(alpha = if (palette.isLight) 0.48f else 0.75f))
-                        .border(1.dp, palette.surfaceBorder, RoundedCornerShape(50))
                         .springBounceClickable(intensity = prefs.animationIntensity, onClick = onOpenDetails)
-                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Info,
                         contentDescription = stringResource(R.string.cd_details_popup),
-                        tint = palette.accent,
+                        tint = palette.accent.copy(alpha = 0.85f),
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
                         text = "Inspect",
-                        color = palette.textPrimary,
+                        color = palette.textSecondary.copy(alpha = 0.85f),
                         fontFamily = OutfitFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 11.sp
@@ -304,19 +297,39 @@ fun AnimatedCalculatorDisplay(
             val styledExpr = remember(state.solvedExpression, palette.textPrimary, palette.expressionOperator) {
                 buildColorizedExpression("${state.solvedExpression} =", palette.textPrimary, palette.expressionOperator)
             }
-            Text(
-                text = styledExpr,
-                fontFamily = displayFont,
-                fontSize = if (prefs.displayFont == DisplayFontStyle.POSTER_CONDENSED) 30.sp else 21.sp,
-                letterSpacing = if (prefs.displayFont == DisplayFontStyle.POSTER_CONDENSED) 1.5.sp else 0.4.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
+            val solvedSize = if (prefs.displayFont == DisplayFontStyle.POSTER_CONDENSED) 36.sp else 26.sp
+            val solvedSpacing = if (prefs.displayFont == DisplayFontStyle.POSTER_CONDENSED) 1.8.sp else 0.5.sp
+            Box(
                 modifier = Modifier
                     .testTag("solved_expression_text")
                     .fillMaxWidth()
-                    .padding(bottom = 6.dp)
-            )
+                    .padding(bottom = 6.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = styledExpr,
+                    fontFamily = displayFont,
+                    fontSize = solvedSize,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = solvedSpacing,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    style = TextStyle(
+                        drawStyle = Stroke(width = 1.8f, join = StrokeJoin.Round)
+                    )
+                )
+                Text(
+                    text = styledExpr,
+                    fontFamily = displayFont,
+                    fontSize = solvedSize,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = solvedSpacing,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
 
         // Primary Oversized Animated Display Value
@@ -324,11 +337,11 @@ fun AnimatedCalculatorDisplay(
         val baseFontSize = remember(displayText.length, prefs.displayFont) {
             val isCondensed = prefs.displayFont == DisplayFontStyle.POSTER_CONDENSED
             when {
-                displayText.length <= 7 -> if (isCondensed) 84f else 62f
-                displayText.length <= 10 -> if (isCondensed) 70f else 50f
-                displayText.length <= 13 -> if (isCondensed) 56f else 40f
-                displayText.length <= 17 -> if (isCondensed) 44f else 33f
-                else -> if (isCondensed) 36f else 27f
+                displayText.length <= 7 -> if (isCondensed) 96f else 72f
+                displayText.length <= 10 -> if (isCondensed) 80f else 58f
+                displayText.length <= 13 -> if (isCondensed) 64f else 47f
+                displayText.length <= 17 -> if (isCondensed) 52f else 38f
+                else -> if (isCondensed) 42f else 32f
             }
         }
         val animatedFontSize by animateFloatAsState(
@@ -354,11 +367,11 @@ fun AnimatedCalculatorDisplay(
                 .clip(RoundedCornerShape(24.dp))
                 .drawBehind {
                     if (showHudBrackets) {
-                        val bLen = 14.dp.toPx()
+                        val bLen = 12.dp.toPx()
                         val pad = 4.dp.toPx()
-                        val stroke = 1.8.dp.toPx()
-                        val c = palette.accent.copy(alpha = 0.55f)
-                        // Four glowing RPG System corner brackets around the display readout
+                        val stroke = 1.2.dp.toPx()
+                        val c = palette.accent.copy(alpha = 0.30f)
+                        // Subtle ultra-fine RPG System corner brackets around the display readout
                         drawLine(c, Offset(pad, pad), Offset(pad + bLen, pad), stroke, StrokeCap.Round)
                         drawLine(c, Offset(pad, pad), Offset(pad, pad + bLen), stroke, StrokeCap.Round)
                         drawLine(c, Offset(size.width - pad, pad), Offset(size.width - pad - bLen, pad), stroke, StrokeCap.Round)
@@ -421,6 +434,8 @@ fun AnimatedCalculatorDisplay(
                 val styledInput = remember(displayText, palette.textPrimary, palette.expressionOperator) {
                     buildColorizedExpression(displayText, palette.textPrimary, palette.expressionOperator)
                 }
+                val boldStrokePx = (animatedFontSize * 0.042f).coerceIn(1.8f, 4.0f)
+                val inputSpacing = if (prefs.displayFont == DisplayFontStyle.POSTER_CONDENSED) 2.2.sp else 0.2.sp
                 Box(
                     modifier = Modifier.horizontalScroll(hScroll),
                     contentAlignment = Alignment.Center
@@ -432,22 +447,22 @@ fun AnimatedCalculatorDisplay(
                             text = displayText,
                             fontFamily = displayFont,
                             fontSize = animatedFontSize.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.ExtraBold,
                             color = Color(0xFF00E5FF).copy(alpha = 0.55f),
                             maxLines = 1,
                             softWrap = false,
-                            letterSpacing = if (prefs.displayFont == DisplayFontStyle.POSTER_CONDENSED) 2.sp else 0.sp,
+                            letterSpacing = inputSpacing,
                             modifier = Modifier.offset { IntOffset(-splitPx, -2) }
                         )
                         Text(
                             text = displayText,
                             fontFamily = displayFont,
                             fontSize = animatedFontSize.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.ExtraBold,
                             color = Color(0xFFFF2A85).copy(alpha = 0.55f),
                             maxLines = 1,
                             softWrap = false,
-                            letterSpacing = if (prefs.displayFont == DisplayFontStyle.POSTER_CONDENSED) 2.sp else 0.sp,
+                            letterSpacing = inputSpacing,
                             modifier = Modifier.offset { IntOffset(splitPx, 2) }
                         )
                     }
@@ -456,22 +471,49 @@ fun AnimatedCalculatorDisplay(
                             text = displayText,
                             fontFamily = displayFont,
                             fontSize = animatedFontSize.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = palette.posterShadow.copy(alpha = if (palette.isLight) 0.34f else 0.65f),
+                            fontWeight = FontWeight.ExtraBold,
+                            color = palette.posterShadow.copy(alpha = if (palette.isLight) 0.36f else 0.68f),
                             maxLines = 1,
                             softWrap = false,
-                            letterSpacing = if (prefs.displayFont == DisplayFontStyle.POSTER_CONDENSED) 2.sp else 0.sp,
+                            letterSpacing = inputSpacing,
+                            style = TextStyle(
+                                drawStyle = Stroke(width = boldStrokePx, join = StrokeJoin.Round)
+                            ),
+                            modifier = Modifier.offset(x = 3.dp, y = 4.dp)
+                        )
+                        Text(
+                            text = displayText,
+                            fontFamily = displayFont,
+                            fontSize = animatedFontSize.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = palette.posterShadow.copy(alpha = if (palette.isLight) 0.36f else 0.68f),
+                            maxLines = 1,
+                            softWrap = false,
+                            letterSpacing = inputSpacing,
                             modifier = Modifier.offset(x = 3.dp, y = 4.dp)
                         )
                     }
+                    // Subtle matching-color stroke pass for crisp extra-bold calculation numerals
                     Text(
                         text = styledInput,
                         fontFamily = displayFont,
                         fontSize = animatedFontSize.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
                         softWrap = false,
-                        letterSpacing = if (prefs.displayFont == DisplayFontStyle.POSTER_CONDENSED) 2.sp else 0.sp,
+                        letterSpacing = inputSpacing,
+                        style = TextStyle(
+                            drawStyle = Stroke(width = boldStrokePx, join = StrokeJoin.Round)
+                        )
+                    )
+                    Text(
+                        text = styledInput,
+                        fontFamily = displayFont,
+                        fontSize = animatedFontSize.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                        softWrap = false,
+                        letterSpacing = inputSpacing,
                         style = TextStyle(
                             shadow = if (prefs.posterShadowEnabled && !palette.isLight) {
                                 Shadow(
@@ -529,13 +571,13 @@ fun AnimatedCalculatorDisplay(
                 text = "= ${state.livePreview}",
                 color = palette.textSecondary,
                 fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                fontSize = 25.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .testTag("live_preview_text")
-                    .padding(top = 2.dp)
+                    .padding(top = 4.dp)
             )
         }
 
@@ -595,15 +637,29 @@ private fun PosterShadowedCharacter(
 ) {
     val palette = LocalAetherPalette.current
     val fgColor = if (isOperator) palette.expressionOperator else palette.textPrimary
+    val boldStrokePx = (fontSizeSp * 0.042f).coerceIn(1.8f, 4.0f)
+
     Box(contentAlignment = Alignment.Center) {
         if (posterShadowEnabled) {
             Text(
                 text = text,
                 fontFamily = fontFamily,
                 fontSize = fontSizeSp.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.ExtraBold,
                 color = palette.posterShadow.copy(alpha = if (palette.isLight) 0.36f else 0.75f),
-                letterSpacing = 1.5.sp,
+                letterSpacing = 1.6.sp,
+                style = TextStyle(
+                    drawStyle = Stroke(width = boldStrokePx, join = StrokeJoin.Round)
+                ),
+                modifier = Modifier.offset(x = 3.dp, y = 4.dp)
+            )
+            Text(
+                text = text,
+                fontFamily = fontFamily,
+                fontSize = fontSizeSp.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = palette.posterShadow.copy(alpha = if (palette.isLight) 0.36f else 0.75f),
+                letterSpacing = 1.6.sp,
                 modifier = Modifier.offset(x = 3.dp, y = 4.dp)
             )
         }
@@ -611,9 +667,20 @@ private fun PosterShadowedCharacter(
             text = text,
             fontFamily = fontFamily,
             fontSize = fontSizeSp.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.ExtraBold,
             color = fgColor,
-            letterSpacing = 1.5.sp,
+            letterSpacing = 1.6.sp,
+            style = TextStyle(
+                drawStyle = Stroke(width = boldStrokePx, join = StrokeJoin.Round)
+            )
+        )
+        Text(
+            text = text,
+            fontFamily = fontFamily,
+            fontSize = fontSizeSp.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = fgColor,
+            letterSpacing = 1.6.sp,
             style = TextStyle(
                 shadow = if (posterShadowEnabled && !palette.isLight) {
                     Shadow(
@@ -635,11 +702,11 @@ private fun buildColorizedExpression(
     val ops = setOf('+', '−', '-', '×', '*', '÷', '/', '^', '=', '%', '!')
     expr.forEach { ch ->
         if (ch in ops) {
-            withStyle(SpanStyle(color = operatorColor, fontWeight = FontWeight.Bold)) {
+            withStyle(SpanStyle(color = operatorColor, fontWeight = FontWeight.ExtraBold)) {
                 append(if (ch == '×' || ch == '÷' || ch == '+' || ch == '−' || ch == '=') " $ch " else "$ch")
             }
         } else {
-            withStyle(SpanStyle(color = primaryColor)) {
+            withStyle(SpanStyle(color = primaryColor, fontWeight = FontWeight.ExtraBold)) {
                 append(ch)
             }
         }

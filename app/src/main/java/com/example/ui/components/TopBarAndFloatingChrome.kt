@@ -99,15 +99,22 @@ fun AetherTopBar(
             testTagId = "btn_history"
         )
 
-        // Center: Mode Switcher Pill (toggles Quick-Access Floating Toolbar)
+        // Center: Minimal Mode Switcher Pill (toggles Quick-Access Floating Toolbar)
         Row(
             modifier = Modifier
                 .testTag("btn_mode_switcher")
                 .clip(RoundedCornerShape(50))
-                .background(palette.surfaceGlass.copy(alpha = if (palette.isLight) 0.45f else 0.78f))
-                .border(1.dp, if (toolbarExpanded) palette.accent else palette.surfaceBorder, RoundedCornerShape(50))
+                .background(
+                    if (toolbarExpanded) palette.accent.copy(alpha = 0.14f)
+                    else palette.surfaceGlass.copy(alpha = if (palette.isLight) 0.22f else 0.34f)
+                )
+                .border(
+                    width = 0.8.dp,
+                    color = if (toolbarExpanded) palette.accent.copy(alpha = 0.7f) else palette.surfaceBorder.copy(alpha = 0.5f),
+                    shape = RoundedCornerShape(50)
+                )
                 .springBounceClickable(onClick = onModePillClick)
-                .padding(horizontal = 14.dp, vertical = 9.dp),
+                .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -115,40 +122,42 @@ fun AetherTopBar(
                 imageVector = modeIcon(currentMode),
                 contentDescription = stringResource(R.string.cd_mode_switch),
                 tint = palette.accent,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(15.dp)
             )
             Text(
                 text = currentMode.displayName,
                 color = palette.textPrimary,
                 fontFamily = SpaceGroteskFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp
+                fontWeight = FontWeight.Medium,
+                fontSize = 13.sp,
+                letterSpacing = 0.2.sp
             )
             Icon(
                 imageVector = Icons.Rounded.KeyboardArrowDown,
                 contentDescription = null,
-                tint = palette.textSecondary,
+                tint = palette.textSecondary.copy(alpha = 0.8f),
                 modifier = Modifier
-                    .size(17.dp)
+                    .size(16.dp)
                     .rotate(arrowRotation)
             )
         }
 
-        // Right: Sound quick-mute + Settings sliders (matching screenshot placement)
+        // Right: Sound quick-mute + Settings sliders (minimal ghost icons)
         Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             TopBarCircleAction(
                 icon = if (soundEnabled) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
                 contentDescription = stringResource(R.string.cd_sound_toggle),
-                tint = if (soundEnabled) palette.textPrimary else palette.textSecondary,
+                tint = if (soundEnabled) palette.textPrimary.copy(alpha = 0.88f) else palette.textSecondary.copy(alpha = 0.55f),
                 onClick = onSoundToggleClick,
                 testTagId = "btn_sound_quick_toggle"
             )
             TopBarCircleAction(
                 icon = Icons.Rounded.Tune,
                 contentDescription = stringResource(R.string.cd_settings),
+                tint = palette.textPrimary.copy(alpha = 0.88f),
                 onClick = onSettingsClick,
                 testTagId = "btn_settings"
             )
@@ -162,15 +171,13 @@ private fun TopBarCircleAction(
     contentDescription: String,
     onClick: () -> Unit,
     testTagId: String,
-    tint: Color = LocalAetherPalette.current.textPrimary
+    tint: Color = LocalAetherPalette.current.textPrimary.copy(alpha = 0.88f)
 ) {
-    val palette = LocalAetherPalette.current
     Box(
         modifier = Modifier
             .testTag(testTagId)
             .size(48.dp)
             .clip(CircleShape)
-            .background(palette.surfaceGlass.copy(alpha = if (palette.isLight) 0.25f else 0.55f))
             .springBounceClickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -178,7 +185,7 @@ private fun TopBarCircleAction(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = tint,
-            modifier = Modifier.size(22.dp)
+            modifier = Modifier.size(21.dp)
         )
     }
 }
