@@ -47,11 +47,17 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.FormatListNumbered
 import androidx.compose.material.icons.rounded.History
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.AlternateEmail
 import androidx.compose.material.icons.rounded.Keyboard
+import androidx.compose.material.icons.rounded.MailOutline
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -413,6 +419,7 @@ fun FloatingSettingsOverlay(
     prefs: CalculatorPreferences,
     onDismiss: () -> Unit,
     onOpenOverlay: (OverlayType) -> Unit,
+    onCopyDeveloperEmail: (String) -> Unit,
     onUpdatePrefs: (SoundEffect, HapticType, (CalculatorPreferences) -> CalculatorPreferences) -> Unit
 ) {
     val palette = LocalAetherPalette.current
@@ -548,6 +555,259 @@ fun FloatingSettingsOverlay(
                     fontWeight = FontWeight.Medium,
                     fontSize = 13.sp
                 )
+            }
+
+            // Developer Details Section
+            DeveloperDetailsCard(onCopyEmail = onCopyDeveloperEmail)
+        }
+    }
+}
+
+@Composable
+private fun DeveloperDetailsCard(
+    onCopyEmail: (String) -> Unit
+) {
+    val palette = LocalAetherPalette.current
+    val context = LocalContext.current
+    val devEmail = stringResource(R.string.dev_email)
+    val devInstagram = stringResource(R.string.dev_instagram)
+    val devInstagramUrl = stringResource(R.string.dev_instagram_url)
+
+    Column(
+        modifier = Modifier
+            .testTag("developer_details_card")
+            .fillMaxWidth()
+            .padding(top = 4.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White.copy(alpha = 0.05f))
+            .border(1.dp, palette.accent.copy(alpha = 0.24f), RoundedCornerShape(18.dp))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.dev_section_title),
+                color = palette.accent,
+                fontFamily = JetBrainsMonoFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 10.sp,
+                letterSpacing = 1.4.sp
+            )
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(palette.accent.copy(alpha = 0.14f))
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.dev_version),
+                    color = palette.accent,
+                    fontFamily = JetBrainsMonoFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 10.sp
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(
+                        Brush.linearGradient(listOf(palette.accent, palette.ambientGlowSecondary))
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "SV",
+                    color = palette.equalsContent,
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 15.sp
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.dev_name),
+                    color = Color(0xFFF8FAFC),
+                    fontFamily = SpaceGroteskFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp
+                )
+                Text(
+                    text = stringResource(R.string.dev_role),
+                    color = Color(0xFF94A3B8),
+                    fontFamily = OutfitFamily,
+                    fontSize = 12.sp
+                )
+            }
+        }
+
+        // Interactive Contact & Copy Email Row
+        Row(
+            modifier = Modifier
+                .testTag("dev_email_row")
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.White.copy(alpha = 0.05f))
+                .border(0.8.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(12.dp))
+                .springBounceClickable { onCopyEmail(devEmail) }
+                .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.MailOutline,
+                    contentDescription = null,
+                    tint = palette.accent,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = devEmail,
+                    color = Color(0xFFE2E8F0),
+                    fontFamily = JetBrainsMonoFamily,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(
+                    modifier = Modifier
+                        .testTag("dev_copy_email_btn")
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.07f))
+                        .springBounceClickable { onCopyEmail(devEmail) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ContentCopy,
+                        contentDescription = stringResource(R.string.cd_copy_dev_email),
+                        tint = Color(0xFFCBD5E1),
+                        modifier = Modifier.size(15.dp)
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .testTag("dev_mailto_btn")
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(palette.accent.copy(alpha = 0.18f))
+                        .springBounceClickable {
+                            val mailIntent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$devEmail"))
+                            val launched = runCatching { context.startActivity(mailIntent) }.isSuccess
+                            if (!launched) onCopyEmail(devEmail)
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.MailOutline,
+                        contentDescription = stringResource(R.string.cd_email_developer),
+                        tint = palette.accent,
+                        modifier = Modifier.size(15.dp)
+                    )
+                }
+            }
+        }
+
+        // Interactive Instagram Profile Row
+        Row(
+            modifier = Modifier
+                .testTag("dev_instagram_row")
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.White.copy(alpha = 0.05f))
+                .border(0.8.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(12.dp))
+                .springBounceClickable {
+                    val igIntent = Intent(Intent.ACTION_VIEW, Uri.parse(devInstagramUrl))
+                    val launched = runCatching { context.startActivity(igIntent) }.isSuccess
+                    if (!launched) onCopyEmail(devInstagram)
+                }
+                .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.AlternateEmail,
+                    contentDescription = null,
+                    tint = palette.ambientGlowSecondary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Column {
+                    Text(
+                        text = "Instagram",
+                        color = Color(0xFF94A3B8),
+                        fontFamily = OutfitFamily,
+                        fontSize = 10.sp
+                    )
+                    Text(
+                        text = devInstagram,
+                        color = Color(0xFFE2E8F0),
+                        fontFamily = JetBrainsMonoFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(
+                    modifier = Modifier
+                        .testTag("dev_copy_instagram_btn")
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.07f))
+                        .springBounceClickable { onCopyEmail(devInstagram) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ContentCopy,
+                        contentDescription = stringResource(R.string.cd_copy_dev_instagram),
+                        tint = Color(0xFFCBD5E1),
+                        modifier = Modifier.size(15.dp)
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .testTag("dev_open_instagram_btn")
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(palette.ambientGlowSecondary.copy(alpha = 0.18f))
+                        .springBounceClickable {
+                            val igIntent = Intent(Intent.ACTION_VIEW, Uri.parse(devInstagramUrl))
+                            val launched = runCatching { context.startActivity(igIntent) }.isSuccess
+                            if (!launched) onCopyEmail(devInstagram)
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                        contentDescription = stringResource(R.string.cd_open_dev_instagram),
+                        tint = palette.ambientGlowSecondary,
+                        modifier = Modifier.size(15.dp)
+                    )
+                }
             }
         }
     }

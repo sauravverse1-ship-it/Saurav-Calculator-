@@ -402,6 +402,7 @@ fun AetherCalculatorApp(viewModel: CalculatorViewModel = viewModel()) {
                 prefs = prefs,
                 onDismiss = viewModel::closeOverlay,
                 onOpenOverlay = viewModel::openOverlay,
+                onCopyDeveloperEmail = ::copyToClipboard,
                 onUpdatePrefs = viewModel::updatePreferences
             )
 

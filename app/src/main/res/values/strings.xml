@@ -22,4 +22,15 @@
     <string name="toast_history_cleared">History cleared</string>
     <string name="empty_history_title">No calculations yet</string>
     <string name="empty_history_subtitle">Your solved expressions will appear here with instant tap-to-reuse.</string>
+    <string name="dev_section_title">DEVELOPER</string>
+    <string name="dev_name">Saurav Verse</string>
+    <string name="dev_role">Creator &amp; Developer · Aether</string>
+    <string name="dev_email">sauravverse1@gmail.com</string>
+    <string name="dev_instagram">@saurav_kumar_009</string>
+    <string name="dev_instagram_url">https://www.instagram.com/saurav_kumar_009/</string>
+    <string name="dev_version">v1.0</string>
+    <string name="cd_copy_dev_email">Copy developer email</string>
+    <string name="cd_email_developer">Email developer</string>
+    <string name="cd_copy_dev_instagram">Copy developer Instagram handle</string>
+    <string name="cd_open_dev_instagram">Open developer Instagram</string>
 </resources>
