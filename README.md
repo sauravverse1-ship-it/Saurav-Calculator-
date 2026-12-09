@@ -4,14 +4,14 @@
   <p><strong>An open-source, anime-inspired Android scientific calculator with synthesized DSP audio, spring-physics haptics, Sakuga VFX, and six precision calculation modes.</strong></p>
 
   <p>
-    <a href="https://github.com/sauravverse1-ship-it/Saurav-Calculator-/releases">
-      <img src="https://img.shields.io/github/v/release/sauravverse1-ship-it/Saurav-Calculator-?include_prereleases&display_name=tag&style=for-the-badge&logo=android&logoColor=white&color=7C3AED" alt="Latest Aether APK release">
+    <a href="https://github.com/sauravverse1-ship-it/Aether/releases">
+      <img src="https://img.shields.io/github/v/release/sauravverse1-ship-it/Aether?include_prereleases&display_name=tag&style=for-the-badge&logo=android&logoColor=white&color=7C3AED" alt="Latest Aether APK release">
     </a>
-    <a href="https://github.com/sauravverse1-ship-it/Saurav-Calculator-/releases">
-      <img src="https://img.shields.io/github/downloads/sauravverse1-ship-it/Saurav-Calculator-/total?label=Downloads&style=for-the-badge&logo=github&logoColor=white" alt="Total release downloads">
+    <a href="https://github.com/sauravverse1-ship-it/Aether/releases">
+      <img src="https://img.shields.io/github/downloads/sauravverse1-ship-it/Aether/total?label=Downloads&style=for-the-badge&logo=github&logoColor=white" alt="Total release downloads">
     </a>
-    <a href="https://github.com/sauravverse1-ship-it/Saurav-Calculator-/actions/workflows/build-apk.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/sauravverse1-ship-it/Saurav-Calculator-/build-apk.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI%20Build" alt="GitHub Actions Build Status">
+    <a href="https://github.com/sauravverse1-ship-it/Aether/actions/workflows/build-apk.yml">
+      <img src="https://img.shields.io/github/actions/workflow/status/sauravverse1-ship-it/Aether/build-apk.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI%20Build" alt="GitHub Actions Build Status">
     </a>
   </p>
 
@@ -54,9 +54,9 @@
 
 ## Download APK
 
-**[View Aether Releases & Download Latest APK](https://github.com/sauravverse1-ship-it/Saurav-Calculator-/releases)**
+**[View Aether Releases & Download Latest APK](https://github.com/sauravverse1-ship-it/Aether/releases)**
 
-1. Open the [Releases](https://github.com/sauravverse1-ship-it/Saurav-Calculator-/releases) page and select the latest version.
+1. Open the [Releases](https://github.com/sauravverse1-ship-it/Aether/releases) page and select the latest version.
 2. Download the `.apk` file from the **Assets** section (built automatically via GitHub Actions).
 3. Install on Android 7.0 (API 24) or higher. Android may ask you to allow APK installation from your browser or file manager.
 
@@ -122,7 +122,7 @@ Aether is built to be **100% offline, local-first, and privacy-respecting**:
 ## Project Architecture
 
 ```text
-Saurav-Calculator-/
+Aether/
 ├── .github/workflows/build-apk.yml          # CI workflow building APKs & tagged GitHub releases
 ├── screenshots/                             # App preview screenshots
 ├── assets/                                  # App icon & visual assets
@@ -188,8 +188,8 @@ Saurav-Calculator-/
 ### Clone & Build
 
 ```bash
-git clone https://github.com/sauravverse1-ship-it/Saurav-Calculator-.git
-cd Saurav-Calculator-
+git clone https://github.com/sauravverse1-ship-it/Aether.git
+cd Aether
 ```
 
 Build the debug APK:
@@ -220,4 +220,4 @@ Created and maintained by **Saurav Verse**.
 - **Instagram**: [@saurav_kumar_009](https://www.instagram.com/saurav_kumar_009/)
 - **Email**: `sauravverse1@gmail.com`
 
-Contributions, bug reports, and feature ideas are welcome! Feel free to open an [issue](https://github.com/sauravverse1-ship-it/Saurav-Calculator-/issues) or submit a pull request.
+Contributions, bug reports, and feature ideas are welcome! Feel free to open an [issue](https://github.com/sauravverse1-ship-it/Aether/issues) or submit a pull request.
